@@ -1,0 +1,87 @@
+import httpx
+from fastapi import APIRouter
+from fastapi.param_functions import Depends
+
+from pipo_ai.db.dao.pipeline import PipelineDAO
+from pipo_ai.services.code_sandbox import run_code, sanitize_code
+from pipo_ai.settings import settings
+from pipo_ai.web.api.pipeline.schema import Code, Pipeline, PipelineInput
+
+router = APIRouter()
+
+
+@router.post("/")
+async def create_pipeline(
+    pipeline_input: PipelineInput,
+    pipeline_dao: PipelineDAO = Depends(),
+) -> Pipeline:
+    """
+    Create a pipeline with the given input.
+
+    :param id: create a pipeline with the given id.
+    :return: dict[str, str].
+    """
+    id = await pipeline_dao.create_pipeline_model(
+        input_schema_id=pipeline_input.input_schema_id,
+        output_schema_id=pipeline_input.output_schema_id,
+    )
+    pipeline = await pipeline_dao.get_pipeline_model(str(id))
+
+    if not pipeline or not pipeline.input_schema or not pipeline.output_schema:
+        return {
+            "error": f"Input or output schema not found for pipeline with id {id}.",
+        }
+
+    httpx.post(
+        settings.webhook_url,
+        data={
+            "input_format": pipeline.input_schema.value,
+            "output_format": pipeline.output_schema.value,
+            "id": id,
+        },
+    )
+    return Pipeline(id=str(id))
+
+
+@router.post("/{id}/code", response_model=Pipeline)
+async def update_pipeline_code(
+    id: str,
+    pipeline_input: Code,
+    pipeline_dao: PipelineDAO = Depends(),
+) -> Pipeline:
+    """
+    Update a pipeline with given input.
+
+    :param code: input to update a pipeline.
+    :return: id of the updated pipeline.
+    """
+    code = sanitize_code(pipeline_input.code)
+    await pipeline_dao.update_pipeline_model(id=id, code=code)
+    return Pipeline(id=str(id))
+
+
+@router.post("/{id}/run")
+async def run_pipeline(
+    id: str,
+    input_dict: dict,
+    pipeline_dao: PipelineDAO = Depends(),
+) -> dict:
+    """
+    Run the code of the pipeline.
+
+    :param id: id of the pipeline.
+    :param input_dict: Input data structure.
+    :return: output of the pipeline.
+    """
+    pipeline = await pipeline_dao.get_pipeline_model(id)
+    if not pipeline:
+        return {
+            "error": f"Pipeline with id {id} not found.",
+        }
+    if not pipeline.code:
+        return {
+            "error": f"Pipeline {id} not ready yet!",
+        }
+    output = run_code(pipeline.code, input_dict)
+
+    return output

@@ -1,0 +1,45 @@
+{
+    "message": {
+        "toneOfVoice": "Casual",
+        "language": "English"
+    },
+    "sender": {
+        "firstName": "Alex",
+        "agentId": "00000000-0000-4000-8000-000000000002",
+        "calendarURL": "https://calendar.example.com/alex-sender",
+        "company": {
+            "name": "Acme Corp",
+            "valueProposition": "- Unified HR and payroll platform.\n- Simple onboarding and dedicated support.",
+            "description": "Acme Corp provides a modern platform for HR and payroll workflows.",
+            "painPoints": "- Managing payroll manually takes too much time.\n- Existing HR tools are fragmented and complex.",
+            "clients": "ExampleClient migrated payroll to Acme Corp in minutes and reduced manual overhead.",
+            "organizationId": "00000000-0000-4000-8000-000000000001",
+            "countryCode": "United States"
+        }
+    },
+    "recipient": {
+        "firstName": "Jordan",
+        "fullName": "Jordan Recipient",
+        "contactId": "00000000-0000-4000-8000-000000000003",
+        "jobTitle": "VP of Operations",
+        "Email Open": false,
+        "Replied": false,
+        "company": {
+            "name": "Globex Example",
+            "description": "Globex Example builds enterprise workflow software.",
+            "painPoints": [
+                "- Manual access reviews;- Compliance reporting overhead"
+            ],
+            "valueProposition": [
+                "- Automated access auditing;- Policy controls"
+            ],
+            "clients": [
+                "- SampleOrg A;- SampleOrg B;- SampleOrg C"
+            ],
+            "numberOfEmployee": 50
+        }
+    },
+    "custom": {
+        "enriched_date": "2024-01-20T12:05:00.000Z"
+    }
+}
